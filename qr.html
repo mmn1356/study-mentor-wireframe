@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扫码打开 · 学习导师计划原型</title>
+<meta name="description" content="扫码在手机上打开学习导师计划低保真原型（15 屏）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b7386'%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:#efeeea;color:#333331;padding:24px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  .card{width:100%;max-width:420px;background:#fff;border:1px solid #d6d4cf;border-radius:16px;
+    padding:28px 26px 24px;box-shadow:0 18px 46px -30px rgba(0,0,0,.4)}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .mark{width:34px;height:34px;border:2px solid #333331;border-radius:7px;flex:none;position:relative}
+  .mark i{position:absolute;left:7px;height:2px;background:#333331;display:block}
+  .mark i:nth-child(1){top:10px;width:18px}
+  .mark i:nth-child(2){top:16px;width:18px}
+  .mark i:nth-child(3){top:22px;width:11px}
+  h1{font-size:19px;letter-spacing:.4px}
+  .sub{font-size:11px;color:#9c9a95;letter-spacing:1.2px;margin-top:3px}
+  .qr{border:1px solid #e8e6e1;border-radius:10px;padding:16px;background:#fff}
+  .cap{text-align:center;font-size:12px;color:#9c9a95;margin:12px 0 20px}
+  .link{font-size:11px;color:#9c9a95;margin-bottom:6px}
+  .url{display:flex;align-items:center;gap:8px}
+  .url code{flex:1;font-size:12px;color:#5b7386;word-break:break-all;line-height:1.5}
+  .url button{border:1px solid #5b7386;background:#e7ecf0;color:#2f3d48;font-weight:700;
+    font-size:11.5px;border-radius:4px;padding:7px 12px;cursor:pointer;font-family:inherit;flex:none}
+  .acts{display:flex;gap:8px;margin-top:20px;padding-top:18px;border-top:1px solid #e8e6e1}
+  .acts a{flex:1;text-align:center;text-decoration:none;font-size:12.5px;padding:11px 0;border-radius:5px;
+    border:1px solid #9c9a95;color:#333331}
+  .acts a.p{background:#e7ecf0;border:1.5px solid #5b7386;color:#2f3d48;font-weight:700}
+  .foot{margin-top:16px;font-size:10.5px;color:#9c9a95;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="mark"><i></i><i></i><i></i></div>
+    <div><h1>学习导师计划</h1><div class="sub">LEARNING MENTOR PLAN</div></div>
+  </div>
+  <div class="qr"><svg style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" width="296" height="296"><g transform="scale(8)"><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#333331" d="M2 2.5h7m1 0h3m2 0h1m2 0h9m1 0h7m-33 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m4 0h1m1 0h2m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h3m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m6 0h2m2 0h1m1 0h2m5 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-25 1h1m1 0h2m1 0h3m1 0h2m3 0h1m2 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h2m-32 1h1m1 0h1m4 0h2m1 0h1m2 0h1m1 0h1m1 0h7m1 0h2m1 0h2m1 0h1m-33 1h3m1 0h3m4 0h1m2 0h1m2 0h1m2 0h1m2 0h3m1 0h3m1 0h2m-24 1h1m3 0h2m3 0h2m7 0h1m1 0h1m-30 1h2m1 0h2m1 0h1m2 0h4m2 0h1m2 0h2m2 0h1m1 0h2m1 0h3m1 0h2m-33 1h3m4 0h1m3 0h2m3 0h1m1 0h1m5 0h2m5 0h1m-32 1h4m2 0h2m2 0h1m1 0h2m1 0h4m2 0h1m2 0h1m1 0h1m2 0h1m-26 1h1m2 0h2m1 0h5m1 0h1m1 0h4m3 0h3m1 0h2m-30 1h2m3 0h1m2 0h1m2 0h1m2 0h2m1 0h4m1 0h4m1 0h3m-31 1h5m3 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m1 0h2m1 0h2m1 0h2m-33 1h3m1 0h1m1 0h4m2 0h6m3 0h2m1 0h2m1 0h2m1 0h2m-32 1h1m3 0h1m2 0h1m1 0h4m2 0h1m6 0h1m1 0h2m2 0h1m2 0h2m-31 1h7m1 0h1m3 0h1m3 0h2m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m-33 1h4m1 0h1m1 0h2m1 0h3m2 0h1m1 0h2m4 0h1m2 0h1m2 0h1m2 0h1m-29 1h1m1 0h2m1 0h3m4 0h2m2 0h4m1 0h1m1 0h6m-32 1h2m1 0h2m1 0h2m4 0h1m2 0h1m1 0h2m2 0h2m3 0h1m1 0h1m-30 1h1m1 0h1m1 0h4m1 0h3m2 0h4m2 0h1m1 0h1m1 0h6m-22 1h1m1 0h1m1 0h1m2 0h3m1 0h1m3 0h2m3 0h2m-30 1h7m1 0h1m2 0h1m1 0h2m4 0h2m2 0h2m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h5m1 0h1m1 0h1m4 0h4m3 0h4m-32 1h1m1 0h3m1 0h1m3 0h3m2 0h1m1 0h1m1 0h3m1 0h6m1 0h1m-31 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m2 0h3m2 0h2m3 0h1m1 0h1m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h4m2 0h1m2 0h1m1 0h2m2 0h2m2 0h1m-31 1h1m5 0h1m2 0h1m1 0h9m2 0h1m1 0h1m2 0h2m3 0h1m-33 1h7m1 0h2m2 0h6m3 0h1m1 0h1m4 0h1m1 0h1"/></g></svg>
+</div>
+  <div class="cap">手机相机 / 微信扫一扫，直接打开</div>
+  <div class="link">链接（可直接复制）</div>
+  <div class="url"><code id="u">https://mmn1356.github.io/study-mentor-wireframe/</code><button id="c">复制</button></div>
+  <div class="acts">
+    <a href="./">在电脑上浏览</a>
+    <a class="p" href="board.html">看标注看板版</a>
+  </div>
+  <div class="foot">15 屏可点击原型 · 375 × 812 · 无需下载安装</div>
+</div>
+<script>
+document.getElementById('c').onclick = function(){
+  var t = document.getElementById('u').textContent.trim(), b = this;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+    .then(function(){ b.textContent = '已复制'; })
+    .catch(function(){
+      var s = document.createElement('textarea'); s.value = t; document.body.appendChild(s);
+      s.select(); document.execCommand('copy'); s.remove(); b.textContent = '已复制';
+    })
+    .finally(function(){ setTimeout(function(){ b.textContent = '复制'; }, 1600); });
+};
+</script>
+</body>
+</html>
