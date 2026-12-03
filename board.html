@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="description" content="学习导师计划 · 标注看板版（15 屏全览 + 设计说明 + 功能映射）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b7386'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 11h14M9 16h14M9 21h9'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习导师计划 · 低保真原型 v1.1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#333331; --ink2:#66645f; --ink3:#9c9a95;
+  --line:#d6d4cf; --line2:#e8e6e1; --fill:#efeeea; --fill2:#f7f6f3;
+  --acc:#5b7386; --acc-bg:#e7ecf0; --board:#f4f3f0;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  background:var(--board); color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+.top{
+  background:#fff; border-bottom:1px solid var(--line);
+  padding:26px 32px 22px; display:flex; align-items:flex-end; justify-content:space-between; gap:26px; flex-wrap:wrap;
+}
+.top h1{font-size:22px; letter-spacing:.5px}
+.top h1 span{color:var(--ink3); font-weight:400; font-size:14px; margin-left:10px; letter-spacing:0}
+.top .sub{margin-top:8px; font-size:13px; color:var(--ink2); line-height:1.8}
+.meta{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+.meta i{
+  font-style:normal; font-size:11px; color:var(--ink2); border:1px solid var(--line);
+  border-radius:2px; padding:4px 9px; background:var(--fill2); letter-spacing:.3px;
+}
+.board{display:flex; align-items:flex-start}
+.sidebar{
+  width:206px; flex:none; position:sticky; top:0; align-self:flex-start;
+  padding:22px 14px 40px 22px; max-height:100vh; overflow:auto;
+}
+.sidebar h3{font-size:11px; color:var(--ink3); letter-spacing:1.4px; margin-bottom:12px}
+.sidebar a{
+  display:flex; gap:8px; align-items:baseline; text-decoration:none; color:var(--ink2);
+  font-size:12.5px; padding:6px 8px; border-radius:3px; border-left:2px solid transparent;
+}
+.sidebar a b{font-size:10.5px; color:var(--ink3); font-weight:600; letter-spacing:.5px}
+.sidebar a:hover{background:#fff; color:var(--acc); border-left-color:var(--acc)}
+.legend{margin-top:24px; border-top:1px solid var(--line); padding-top:16px; font-size:11.5px; color:var(--ink2); line-height:2}
+.legend div{display:flex; align-items:center; gap:8px}
+.sw{width:22px; height:12px; flex:none; border:1px dashed #ccc; background:var(--fill)}
+.sw.bar{height:7px; border:0; background:var(--fill); border-radius:2px}
+.sw.hot{border:1px solid var(--acc); background:#fff}
+.grid{
+  flex:1; padding:26px 32px 40px 20px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(640px,1fr)); gap:38px 26px;
+}
+article{display:flex; gap:20px; align-items:flex-start; scroll-margin-top:20px}
+.frame-head{font-size:11.5px; color:var(--ink3); letter-spacing:.6px; margin-bottom:8px; display:flex; gap:8px}
+.frame-head b{color:var(--ink); font-size:12px; letter-spacing:0}
+.phone{
+  width:375px; height:812px; flex:none; background:#fff; border:1px solid var(--line);
+  border-radius:7px; overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 1px 0 rgba(0,0,0,.03), 0 8px 22px -14px rgba(0,0,0,.18);
+  transition:box-shadow .25s, border-color .25s;
+}
+article.flash .phone{border-color:var(--acc); box-shadow:0 0 0 4px var(--acc-bg)}
+.notes{width:244px; flex:none; font-size:12px; color:var(--ink2); line-height:1.85; padding-top:20px}
+.notes h4{font-size:12px; color:var(--ink); margin-bottom:8px; letter-spacing:.4px}
+.notes .mod{display:inline-block; font-size:10px; color:var(--acc); border:1px solid #c3d0da; background:#f2f6f9; border-radius:2px; padding:2px 7px; margin-bottom:10px}
+.notes li{list-style:none; margin-bottom:9px}
+.notes li em{font-style:normal; color:var(--acc); font-weight:700; margin-right:4px}
+.notes .hint{margin-top:12px; font-size:11px; color:var(--ink3); border-left:2px solid var(--line); padding-left:9px; line-height:1.75}
+/* 线框元件 */
+.sb{height:24px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-size:10px; color:var(--ink3); letter-spacing:.5px; flex:none}
+.sb .r{display:flex; gap:3px; align-items:center}
+.sb .r i{display:block; width:3px; height:7px; background:#cfcdc7}
+.nav{height:44px; flex:none; border-bottom:1px solid var(--line2); display:flex; align-items:center; justify-content:space-between; padding:0 14px}
+.nav .t{font-size:13.5px; font-weight:700; letter-spacing:.3px}
+.nav .l{font-size:11.5px; color:var(--ink3); min-width:44px}
+.nav .rr{font-size:11.5px; color:var(--acc); min-width:44px; text-align:right}
+.body{flex:1; padding:14px 16px; display:flex; flex-direction:column; gap:11px; overflow:hidden; min-height:0}
+.tabbar{height:52px; flex:none; border-top:1px solid var(--line2); display:flex; background:#fbfaf8}
+.tabbar div{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:9.5px; color:var(--ink3)}
+.tabbar div.on{color:var(--acc)}
+.tabbar .ic{width:17px; height:17px; border:1px solid #d8d6d0; border-radius:2px}
+.tabbar div.on .ic{border-color:var(--acc); background:var(--acc-bg)}
+.img{
+  position:relative;
+  background-color:var(--fill); border:1px dashed #cfcdc7;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 100 100'%3E%3Cpath d='M0 0L100 100M100 0L0 100' stroke='%23d9d7d1' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-size:100% 100%; display:flex; align-items:center; justify-content:center;
+  font-size:10.5px; color:#a9a7a1; letter-spacing:.6px; text-align:center; line-height:1.5; flex:none;
+}
+.ln{height:8px; border-radius:2px; background:var(--fill); flex:none}
+.ln.s{height:6px}
+.ln.d{background:#e4e2dc}
+.btn{height:42px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--ink3); border-radius:4px; font-size:13.5px; color:var(--ink); background:#fff; flex:none}
+.btn.p{background:var(--acc-bg); border:1.5px solid var(--acc); color:#2f3d48; font-weight:700}
+.btn.s{height:36px; font-size:12.5px}
+.btn.dash{border-style:dashed; border-color:var(--line); color:var(--ink2)}
+.btn.mini{height:28px; padding:0 12px; font-size:11.5px; border-radius:3px}
+.row{display:flex; gap:8px; align-items:center; flex:none}
+.col{display:flex; flex-direction:column; gap:6px; flex:none}
+.sp{flex:1}
+.st{font-size:12px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; flex:none}
+.st::before{content:""; width:3px; height:12px; background:var(--ink); display:block}
+.st .more{margin-left:auto; font-size:11px; color:var(--ink3); font-weight:400}
+.chip{height:26px; padding:0 11px; border:1px solid var(--line); border-radius:14px; font-size:11px; color:var(--ink2); display:flex; align-items:center; flex:none; background:#fff}
+.chip.on{background:var(--acc-bg); border-color:var(--acc); color:#2f3d48; font-weight:700}
+.card{border:1px solid var(--line2); border-radius:4px; padding:10px; background:#fff; display:flex; gap:9px; flex:none}
+.card.on{border:1.5px solid var(--acc); background:#f6f9fb}
+.card.g{background:var(--fill2); border-style:dashed; border-color:var(--line)}
+.field{height:40px; border:1px solid var(--line); border-radius:4px; display:flex; align-items:center; padding:0 11px; font-size:12px; color:var(--ink3); background:#fff; flex:none}
+.field.f{color:var(--ink); font-weight:600}
+.seg{display:flex; border:1px solid var(--line); border-radius:4px; overflow:hidden; flex:none}
+.seg div{flex:1; text-align:center; font-size:11.5px; padding:8px 0; color:var(--ink2); background:#fff}
+.seg div.on{background:var(--acc-bg); color:#2f3d48; font-weight:700}
+.seg div+div{border-left:1px solid var(--line)}
+.tag{font-size:9.5px; padding:2px 6px; border:1px solid var(--line); border-radius:2px; color:var(--ink3); background:#fff; flex:none; letter-spacing:.3px}
+.tag.acc{border-color:var(--acc); color:var(--acc); background:var(--acc-bg)}
+.ck{width:15px; height:15px; border:1px solid var(--ink3); border-radius:2px; flex:none}
+.ck.on{background:var(--acc); border-color:var(--acc); position:relative}
+.ck.on::after{content:""; position:absolute; left:4.5px; top:1.5px; width:4px; height:8px; border:solid #fff; border-width:0 1.5px 1.5px 0; transform:rotate(42deg)}
+.dot{width:6px; height:6px; border-radius:50%; background:var(--line); flex:none}
+.dot.on{background:var(--acc)}
+.bar{height:6px; border-radius:3px; background:var(--fill); flex:none; overflow:hidden}
+.bar i{display:block; height:100%; background:var(--acc); opacity:.5}
+.kv{display:flex; flex-direction:column; gap:3px; flex:1}
+.kv b{font-size:15px; letter-spacing:.2px}
+.kv span{font-size:9.5px; color:var(--ink3)}
+.avat{width:44px; height:44px; border-radius:50%; border:1px dashed #cfcdc7; background:var(--fill); flex:none}
+.avat.sm{width:34px; height:34px}
+.sw2{width:26px; height:16px; border:1px solid var(--line); border-radius:2px; background:var(--fill2); flex:none}
+.sw2.acc{border-color:var(--acc); background:var(--acc-bg)}
+.bub{max-width:86%; font-size:11.5px; line-height:1.7; padding:9px 11px; border-radius:8px; flex:none}
+.bub.ai{background:var(--fill2); border:1px solid var(--line2); border-bottom-left-radius:2px}
+.bub.me{background:var(--acc-bg); border:1px solid #c9d6df; align-self:flex-end; border-bottom-right-radius:2px}
+/* 映射表 */
+.map{flex:1; padding:0 32px 70px 20px}
+.mapbox{background:#fff; border:1px solid var(--line); border-radius:4px; padding:22px 24px}
+.mapbox h2{font-size:14px; margin-bottom:4px}
+.mapbox p{font-size:11.5px; color:var(--ink3); margin-bottom:16px}
+table{width:100%; border-collapse:collapse; font-size:11.5px}
+th,td{border:1px solid var(--line2); padding:8px 10px; text-align:left; vertical-align:top}
+th{background:var(--fill2); font-weight:700; color:var(--ink); font-size:11px; letter-spacing:.3px}
+td b{color:var(--acc); font-weight:600}
+td.c{color:var(--ink2); line-height:1.7}
+/* 截图模式 */
+body.shot{background:#fff}
+body.shot .top,body.shot .sidebar,body.shot .notes,body.shot .frame-head,body.shot .map{display:none}
+body.shot .board{padding:0}
+body.shot .grid{display:block; padding:0}
+body.shot article{display:none; padding:0; gap:0}
+body.shot article.on{display:block}
+body.shot .phone{border:0; border-radius:0; box-shadow:none; width:375px; height:812px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>学习导师计划 <span>Learning Mentor Plan</span></h1>
+    <p class="sub">AI 导师制备考计划生成工具 · Web 应用（PWA）· 低保真线框原型<br>
+    依据功能结构图 7 大模块展开，并补充导师详情 / 学习数据 / 进阶版 3 屏，共 15 屏；核心链路：选导师 → 定目标 → 生成计划 → 执行调整 → 导出使用</p>
+  </div>
+  <div class="meta"><i>版本 v1.2</i><i>15 屏</i><i>375 × 812</i><i>灰阶线框</i><i>可点击跳转</i></div>
+</header>
+
+<div class="board">
+  <nav class="sidebar">
+    <h3>页面清单</h3>
+    <a href="#s01"><b>S01</b>启动首页</a>
+    <a href="#s02"><b>S02</b>登录 / 注册</a>
+    <a href="#s03"><b>S03</b>选择导师</a>
+    <a href="#s04"><b>S04</b>导师详情</a>
+    <a href="#s05"><b>S05</b>目标与基础设定</a>
+    <a href="#s06"><b>S06</b>AI 智能定制输入</a>
+    <a href="#s07"><b>S07</b>计划生成与结果概览</a>
+    <a href="#s08"><b>S08</b>周计划日程表</a>
+    <a href="#s09"><b>S09</b>任务详情与打卡</a>
+    <a href="#s10"><b>S10</b>AI 对话调整计划</a>
+    <a href="#s11"><b>S11</b>导出与使用</a>
+    <a href="#s12"><b>S12</b>我的计划</a>
+    <a href="#s13"><b>S13</b>个人中心 / 设置</a>
+    <a href="#s14"><b>S14</b>学习数据</a>
+    <a href="#s15"><b>S15</b>进阶版权益</a>
+    <div class="legend">
+      <h3 style="margin-bottom:10px">图例</h3>
+      <div><span class="sw"></span>图片 / 头像占位</div>
+      <div><span class="sw bar"></span>文字内容占位</div>
+      <div><span class="sw hot"></span>可点击跳转（蓝框）</div>
+      <div style="color:#8a8884; font-size:11px; line-height:1.7; margin-top:4px">虚线框 = 可展开 / 待补充区域</div>
+    </div>
+  </nav>
+
+  <div class="grid">
+
+  <!-- S01 -->
+  <article id="s01">
+    <div>
+      <div class="frame-head"><b>S01</b>启动首页 · 价值主张与主入口</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav">
+          <span class="l" style="min-width:0"><span class="row" style="gap:6px"><span style="width:18px;height:18px;border:1px solid #d8d6d0;border-radius:3px;display:block"></span><span class="t">学习导师计划</span></span></span>
+          <span class="rr" data-goto="s02">登录</span>
+        </div>
+        <div class="body" style="gap:10px;padding-top:12px">
+          <div class="img" style="height:128px;border-radius:4px">主视觉 KV · 名师课堂场景</div>
+          <div style="font-size:23px;font-weight:700;line-height:1.35;letter-spacing:.5px">跟名师的方法<br>把备考排进每一天</div>
+          <div class="col" style="gap:6px">
+            <div class="ln d" style="width:96%"></div>
+            <div class="ln d" style="width:68%"></div>
+          </div>
+          <div class="btn p" data-goto="s03">开始定制计划</div>
+          <div class="btn s dash" data-goto="s08">先看一份示例计划 ›</div>
+          <div class="row" style="justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)">
+            <div class="kv"><b>13</b><span>位明星导师</span></div>
+            <div class="kv"><b>14</b><span>类考试</span></div>
+            <div class="kv"><b>1–6</b><span>月灵活周期</span></div>
+          </div>
+          <div class="st">三步生成计划</div>
+          <div class="row" style="gap:6px">
+            <div class="card" style="flex:1;flex-direction:column;gap:5px;padding:8px"><span class="tag">01</span><span style="font-size:11px;font-weight:700">选导师</span><div class="ln s" style="width:80%"></div></div>
+            <div class="card" style="flex:1;flex-direction:column;gap:5px;padding:8px"><span class="tag">02</span><span style="font-size:11px;font-weight:700">定目标</span><div class="ln s" style="width:80%"></div></div>
+            <div class="card" style="flex:1;flex-direction:column;gap:5px;padding:8px"><span class="tag">03</span><span style="font-size:11px;font-weight:700">出计划</span><div class="ln s" style="width:80%"></div></div>
+          </div>
+          <div class="st">明星导师<span class="more" data-goto="s03">全部 ›</span></div>
+          <div class="row" style="gap:8px">
+            <div class="card" style="flex:1;flex-direction:column;align-items:center;gap:5px;padding:9px 6px"><div class="avat sm"></div><span style="font-size:11px;font-weight:700">刘晓燕</span><span style="font-size:9.5px;color:var(--ink3)">考研英语</span></div>
+            <div class="card" style="flex:1;flex-direction:column;align-items:center;gap:5px;padding:9px 6px" data-goto="s04"><div class="avat sm"></div><span style="font-size:11px;font-weight:700">张雪峰</span><span style="font-size:9.5px;color:var(--ink3)">考研规划</span></div>
+            <div class="card" style="flex:1;flex-direction:column;align-items:center;gap:5px;padding:9px 6px"><div class="avat sm"></div><span style="font-size:11px;font-weight:700">徐　涛</span><span style="font-size:9.5px;color:var(--ink3)">考研政治</span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="on"><span class="ic"></span>首页</div>
+          <div data-goto="s12"><span class="ic"></span>计划</div>
+          <div data-goto="s13"><span class="ic"></span>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：用户账户 / 开始定制计划主入口</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>首屏「一句话价值主张 + 双按钮」给出行动路径，游客即可开始，登录不前置。</li>
+        <li><em>②</em>三宫格数据（13 导师 / 14 类考试 / 1–6 月）说明能力边界，与结构图一致。</li>
+        <li><em>③</em>导师卡横露 3 位作浏览钩子，「全部 ›」进入完整导师库（S03）。</li>
+        <li><em>④</em>底部三 Tab 固定：首页 / 计划 / 我的。</li>
+      </ul>
+      <div class="hint">登录入口弱化为文字链，仅在保存、导出时触发 S02，降低首用门槛。</div>
+    </div>
+  </article>
+
+  <!-- S02 -->
+  <article id="s02">
+    <div>
+      <div class="frame-head"><b>S02</b>登录 / 注册 · 手机号一步完成</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹ 返回</span><span class="t">登录 / 注册</span><span class="rr"></span></div>
+        <div class="body" style="gap:13px;padding-top:26px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div style="width:56px;height:56px;border:1px solid #d8d6d0;border-radius:10px"></div>
+            <div class="st" style="font-size:13px">欢迎回来</div>
+            <div class="ln s" style="width:190px"></div>
+          </div>
+          <div class="col" style="gap:10px;margin-top:6px">
+            <div class="field f">+86　138 0000 0000</div>
+            <div class="row" style="gap:8px">
+              <div class="field" style="flex:1">请输入 6 位验证码</div>
+              <div class="btn mini" style="height:40px;border-color:var(--acc);color:var(--acc);font-weight:700">获取验证码</div>
+            </div>
+          </div>
+          <div class="btn p">登录 / 一键注册</div>
+          <div class="row" style="gap:7px;align-items:flex-start;margin-top:-2px">
+            <div class="ck on" style="margin-top:2px"></div>
+            <div style="font-size:10.5px;color:var(--ink3);line-height:1.6">已阅读并同意 <u>《用户协议》</u> 与 <u>《隐私政策》</u></div>
+          </div>
+          <div class="row" style="margin:6px 0"><div style="flex:1;height:1px;background:var(--line2)"></div><span style="font-size:10.5px;color:var(--ink3);padding:0 10px">或</span><div style="flex:1;height:1px;background:var(--line2)"></div></div>
+          <div class="btn"><span style="width:16px;height:16px;border:1px solid var(--ink3);border-radius:50%;display:block"></span>微信授权登录</div>
+          <div class="btn s dash" data-goto="s03">先随便看看，稍后再登录</div>
+          <div class="sp"></div>
+          <div class="col" style="gap:8px;padding:12px;border:1px dashed var(--line);border-radius:4px;background:var(--fill2)">
+            <div class="row" style="gap:7px"><span class="dot on"></span><span style="font-size:10.5px;color:var(--ink2)">计划云端保存，换设备继续学</span></div>
+            <div class="row" style="gap:7px"><span class="dot on"></span><span style="font-size:10.5px;color:var(--ink2)">打卡记录与连续天数长期累积</span></div>
+            <div class="row" style="gap:7px"><span class="dot on"></span><span style="font-size:10.5px;color:var(--ink2)">支持导出打印与日历同步</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：用户账户 / 登录与注册入口</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>手机号 + 验证码，注册与登录合并一步，无密码。</li>
+        <li><em>②</em>协议勾选前置，未勾选时主按钮置灰（示意）。</li>
+        <li><em>③</em>「先随便看看」与 S01 弱登录策略闭环，减少游客流失。</li>
+      </ul>
+      <div class="hint">异常态：60s 倒计时、手机号格式校验、验证码错误行内提示、频次限制提示。</div>
+    </div>
+  </article>
+
+  <!-- S03 -->
+  <article id="s03">
+    <div>
+      <div class="frame-head"><b>S03</b>选择导师 · 步骤 1 / 3</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">选择你的导师</span><span class="rr">跳过</span></div>
+        <div class="body">
+          <div class="row" style="gap:10px">
+            <div class="bar" style="flex:1"><i style="width:33%"></i></div>
+            <span style="font-size:10px;color:var(--ink3)">1 / 3</span>
+          </div>
+          <div class="field">搜索导师姓名 / 学科</div>
+          <div class="row" style="gap:6px;overflow:hidden">
+            <div class="chip on">全部</div><div class="chip">考研英语</div><div class="chip">考研政治</div><div class="chip">考研数学</div><div class="chip">规划</div>
+          </div>
+          <div class="card on">
+            <div class="avat"></div>
+            <div class="col" style="flex:1;gap:5px">
+              <div class="row" style="gap:6px"><span style="font-size:13px;font-weight:700">张雪峰</span><span class="tag acc">已选</span></div>
+              <div class="row" style="gap:5px"><span class="tag">考研规划</span><span class="tag">择校方法论</span></div>
+              <div class="ln s" style="width:92%"></div>
+            </div>
+            <div style="width:16px;height:16px;border:1.5px solid var(--acc);border-radius:50%;position:relative;flex:none"><span style="position:absolute;inset:3px;background:var(--acc);border-radius:50%"></span></div>
+          </div>
+          <div class="card">
+            <div class="avat"></div>
+            <div class="col" style="flex:1;gap:5px">
+              <div class="row" style="gap:6px"><span style="font-size:13px;font-weight:700">刘晓燕</span></div>
+              <div class="row" style="gap:5px"><span class="tag">考研英语</span><span class="tag">单词带背</span></div>
+              <div class="ln s" style="width:86%"></div>
+            </div>
+            <div style="width:16px;height:16px;border:1.5px solid var(--line);border-radius:50%;flex:none"></div>
+          </div>
+          <div class="card">
+            <div class="avat"></div>
+            <div class="col" style="flex:1;gap:5px">
+              <div class="row" style="gap:6px"><span style="font-size:13px;font-weight:700">徐　涛</span></div>
+              <div class="row" style="gap:5px"><span class="tag">考研政治</span><span class="tag">强化刷题</span></div>
+              <div class="ln s" style="width:90%"></div>
+            </div>
+            <div style="width:16px;height:16px;border:1.5px solid var(--line);border-radius:50%;flex:none"></div>
+          </div>
+          <div class="card">
+            <div class="avat"></div>
+            <div class="col" style="flex:1;gap:5px">
+              <div class="row" style="gap:6px"><span style="font-size:13px;font-weight:700">李永乐</span></div>
+              <div class="row" style="gap:5px"><span class="tag">考研数学</span><span class="tag">真题精讲</span></div>
+              <div class="ln s" style="width:78%"></div>
+            </div>
+            <div style="width:16px;height:16px;border:1.5px solid var(--line);border-radius:50%;flex:none"></div>
+          </div>
+          <div class="card">
+            <div class="avat"></div>
+            <div class="col" style="flex:1;gap:5px">
+              <div class="row" style="gap:6px"><span style="font-size:13px;font-weight:700">唐　迟</span></div>
+              <div class="row" style="gap:5px"><span class="tag">考研英语</span><span class="tag">阅读逻辑</span></div>
+              <div class="ln s" style="width:82%"></div>
+            </div>
+            <div style="width:16px;height:16px;border:1.5px solid var(--line);border-radius:50%;flex:none"></div>
+          </div>
+          <div class="card g" style="justify-content:center;font-size:11px;color:var(--ink3);padding:9px">下滑查看全部 13 位导师（肖秀荣 · …）</div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;display:flex;gap:10px;align-items:center;background:#fff">
+          <div class="col" style="gap:3px"><span style="font-size:9.5px;color:var(--ink3)">已选导师</span><span style="font-size:12.5px;font-weight:700">张雪峰</span></div>
+          <div class="btn p" style="flex:1" data-goto="s05">下一步：定目标</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：导师选择（明星导师 / 教学风格 / 查看全部）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>卡片固定展示头像、姓名、擅长领域、风格标签与一句话方法论，对应「教学风格选择」。</li>
+        <li><em>②</em>顶部按方向筛选（英语 / 政治 / 数学 / 规划），对应结构图中「按方向细分」的 6 位已展示导师。</li>
+        <li><em>③</em>进度条 1/3 + 底部常驻操作条，实时回显已选导师。</li>
+        <li><em>④</em>支持跳过，未选时按考试类型推荐默认导师。</li>
+      </ul>
+      <div class="hint">卡片内方法论文案为占位，实际接导师人设摘要（13 位全量）。</div>
+    </div>
+  </article>
+
+  <!-- S04 -->
+  <article id="s04">
+    <div>
+      <div class="frame-head"><b>S04</b>导师详情 · 方法论与适配</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l" data-goto="s03">‹ 导师库</span><span class="t">导师详情</span><span class="rr">收藏</span></div>
+        <div class="body" style="gap:11px">
+          <div class="row" style="gap:11px;align-items:center">
+            <div class="avat" style="width:52px;height:52px"></div>
+            <div class="col" style="flex:1;gap:5px">
+              <div class="row" style="gap:6px"><span style="font-size:15px;font-weight:700">张雪峰</span><span class="tag acc">考研规划</span></div>
+              <div class="row" style="gap:5px"><span class="tag">择校方法论</span><span class="tag">阶段拆解</span><span class="tag">13 年</span></div>
+              <div class="ln s" style="width:88%"></div>
+            </div>
+          </div>
+          <div class="row" style="gap:0;padding:9px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)">
+            <div class="kv" style="align-items:center"><b>12.8w</b><span>累计学员</span></div>
+            <div class="kv" style="align-items:center"><b>4.9</b><span>方法评分</span></div>
+            <div class="kv" style="align-items:center"><b>60</b><span>天标准周期</span></div>
+          </div>
+          <div class="st" style="font-size:11.5px">方法论四步<span class="more">全文 ›</span></div>
+          <div class="col" style="gap:6px">
+            <div class="card" style="gap:9px;padding:9px;align-items:center"><span class="tag acc">01</span><div class="col" style="flex:1;gap:4px"><span style="font-size:11px;font-weight:700">先定院校，再反推分数</span><div class="ln s" style="width:82%"></div></div><span style="font-size:13px;color:var(--ink3)">›</span></div>
+            <div class="card" style="gap:9px;padding:9px;align-items:center"><span class="tag acc">02</span><div class="col" style="flex:1;gap:4px"><span style="font-size:11px;font-weight:700">三段拆解：基础 / 强化 / 冲刺</span><div class="ln s" style="width:70%"></div></div><span style="font-size:13px;color:var(--ink3)">›</span></div>
+            <div class="card" style="gap:9px;padding:9px;align-items:center"><span class="tag acc">03</span><div class="col" style="flex:1;gap:4px"><span style="font-size:11px;font-weight:700">任务颗粒度到「可当天做完」</span><div class="ln s" style="width:76%"></div></div><span style="font-size:13px;color:var(--ink3)">›</span></div>
+            <div class="card" style="gap:9px;padding:9px;align-items:center"><span class="tag acc">04</span><div class="col" style="flex:1;gap:4px"><span style="font-size:11px;font-weight:700">每周复盘，未达标自动加权</span><div class="ln s" style="width:64%"></div></div><span style="font-size:13px;color:var(--ink3)">›</span></div>
+          </div>
+          <div class="card g" style="flex-direction:column;gap:6px;padding:10px">
+            <span style="font-size:11px;font-weight:700">适合谁</span>
+            <div class="row" style="gap:5px"><span class="tag">二战 / 三战</span><span class="tag">跨专业</span><span class="tag">择校纠结</span></div>
+            <span style="font-size:10.5px;color:var(--ink3);line-height:1.6">更适合目标明确、能稳定投入 70% 以上计划量的人；碎片备考会被排得过密。</span>
+          </div>
+          <div class="st" style="font-size:11.5px">代表计划模板</div>
+          <div class="card" style="align-items:center;gap:9px;padding:9px">
+            <div class="col" style="flex:1;gap:4px"><span style="font-size:11px;font-weight:700">60 天冲刺 · 三科并行</span><div class="ln s" style="width:74%"></div></div>
+            <span class="tag">168 任务</span>
+          </div>
+          <div class="card" style="align-items:center;gap:9px;padding:9px">
+            <div class="col" style="flex:1;gap:4px"><span style="font-size:11px;font-weight:700">120 天全科 · 二战强化</span><div class="ln s" style="width:66%"></div></div>
+            <span class="tag">312 任务</span>
+          </div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;gap:8px">
+          <div class="btn s" style="width:96px">＋ 收藏</div>
+          <div class="btn p" style="flex:1" data-goto="s05">用他的方法定制</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：导师人格与方法论（导师库 → 导师详情）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>带出方法论的来源与可信度（学员数 / 评分 / 标准周期），先建立「凭什么听他的」。</li>
+        <li><em>②</em>方法论拆成四步卡片，每步可展开原文 —— 这是「人格 + 知识库」对用户可见的部分。</li>
+        <li><em>③</em>「适合谁 / 不适合谁」双向说明，降低错配导致的弃用，也提升专业感。</li>
+        <li><em>④</em>底部主按钮直接进入定目标（S05），不返回列表，保持单向主路径。</li>
+      </ul>
+      <div class="hint">13 位导师共用此模板；差异仅在方法论步骤数（3–6 步）与代表模板数量。</div>
+    </div>
+  </article>
+
+  <!-- S05 -->
+  <article id="s05">
+    <div>
+      <div class="frame-head"><b>S05</b>目标与基础设定 · 步骤 2 / 3</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">定目标</span><span class="rr" data-goto="s06">语音填写</span></div>
+        <div class="body" style="gap:8px">
+          <div class="row" style="gap:10px">
+            <div class="bar" style="flex:1"><i style="width:66%"></i></div>
+            <span style="font-size:10px;color:var(--ink3)">2 / 3</span>
+          </div>
+          <div class="col" style="gap:5px"><span style="font-size:10.5px;color:var(--ink2)">考试类型</span><div class="field f">考研（全国统考）<span class="sp"></span><span style="color:var(--ink3)">›</span></div></div>
+          <div class="col" style="gap:6px">
+            <span style="font-size:10.5px;color:var(--ink2)">备考周期 <span style="color:var(--ink3)">1–6 个月</span></span>
+            <div style="position:relative;height:6px;background:var(--fill);border-radius:3px">
+              <div style="position:absolute;left:0;top:0;height:6px;width:34%;background:var(--acc);opacity:.35;border-radius:3px"></div>
+              <div style="position:absolute;left:34%;top:-4px;width:14px;height:14px;background:#fff;border:1.5px solid var(--acc);border-radius:50%"></div>
+            </div>
+            <div class="row" style="justify-content:space-between;font-size:9px;color:var(--ink3)"><span>1 月</span><span>2 月</span><span>3 月</span><span>4 月</span><span>6 月</span></div>
+            <div style="font-size:10px;color:var(--ink3)">已选 2 个月 · 预计 2027-01-04 结束 · 共 60 天</div>
+          </div>
+          <div class="col" style="gap:6px">
+            <span style="font-size:10.5px;color:var(--ink2)">目标科目 <span style="color:var(--ink3)">（多选）</span></span>
+            <div class="row" style="gap:5px"><div class="chip on">英语一</div><div class="chip on">数学一</div><div class="chip on">政治</div><div class="chip">专业课</div></div>
+          </div>
+          <div class="col" style="gap:6px">
+            <span style="font-size:10.5px;color:var(--ink2)">学科弱项 <span style="color:var(--ink3)">（影响任务权重）</span></span>
+            <div class="row" style="gap:5px"><div class="chip on">数学计算</div><div class="chip">英语阅读</div><div class="chip">政治背诵</div><div class="chip">专业课</div></div>
+          </div>
+          <div class="col" style="gap:5px">
+            <span style="font-size:10.5px;color:var(--ink2)">当前基础</span>
+            <div class="seg"><div>零基础</div><div class="on">有基础</div><div>二刷</div></div>
+          </div>
+          <div class="col" style="gap:5px">
+            <span style="font-size:10.5px;color:var(--ink2)">备考状态</span>
+            <div class="seg"><div>全职备考</div><div class="on">在职备考</div><div>在校</div></div>
+          </div>
+          <div class="row" style="gap:10px">
+            <div class="col" style="flex:1;gap:5px"><span style="font-size:10.5px;color:var(--ink2)">每天可用时长</span><div class="field f">4 小时</div></div>
+            <div class="col" style="flex:1;gap:5px"><span style="font-size:10.5px;color:var(--ink2)">每周学习天数</span><div class="field f">6 天</div></div>
+          </div>
+          <div class="col" style="gap:5px">
+            <span style="font-size:10.5px;color:var(--ink2)">目标分数 <span style="color:var(--ink3)">（选填）</span></span>
+            <div class="field" style="color:var(--ink3)">如 380 分 / 425 分，用于反推任务强度</div>
+          </div>
+          <div class="col" style="gap:6px">
+            <span style="font-size:10.5px;color:var(--ink2)">每日学习时段 <span style="color:var(--ink3)">（多选）</span></span>
+            <div class="row" style="gap:5px"><div class="chip on">早 7–9 点</div><div class="chip">午休</div><div class="chip on">晚 20–22 点</div></div>
+          </div>
+          <div class="col" style="gap:5px">
+            <span style="font-size:10.5px;color:var(--ink2)">补充说明 <span style="color:var(--ink3)">（选填）</span></span>
+            <div class="field" style="height:44px;align-items:flex-start;padding-top:9px">例如：周三有课、想留出模考时间…</div>
+          </div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff">
+          <div class="btn p" data-goto="s07">按张雪峰的方法生成本计划</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：目标与基础设定（考试类型 / 备考周期 / 个人情况配置）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>考试类型下拉覆盖 14 类考试；切换后科目 chip、目标分单位联动。</li>
+        <li><em>②</em>周期滑杆限 1–6 个月，实时回显结束日期与总天数，把抽象选择变成具体承诺。</li>
+        <li><em>③</em>「学科弱项」是个人情况配置的关键字段，直接决定任务权重（数学弱 → 数学加课时）。</li>
+        <li><em>④</em>备考状态（全职 / 在职 / 在校）影响每日时段分配与任务颗粒度。</li>
+      </ul>
+      <div class="hint">表单较长，实际可上滑；底部按钮固定，保证主操作永远可见。</div>
+    </div>
+  </article>
+
+  <!-- S06 -->
+  <article id="s06">
+    <div>
+      <div class="frame-head"><b>S06</b>AI 智能定制输入 · 语音 / 文本 / 示例</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">一句话定制</span><span class="rr">设置</span></div>
+        <div class="body" style="gap:10px">
+          <div class="seg"><div class="on">语音输入</div><div>文字输入</div></div>
+          <div class="row" style="gap:6px;background:var(--fill2);border:1px solid var(--line2);border-radius:3px;padding:6px 9px">
+            <span class="dot on"></span><span style="font-size:10px;color:var(--ink2);line-height:1.5">环境检测：当前浏览器支持语音识别，可直接说话</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:9px;padding:6px 0 2px">
+            <div style="width:74px;height:74px;border:1.5px solid var(--acc);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--acc-bg)">
+              <div style="width:26px;height:26px;border:1.5px solid var(--acc);border-radius:50%"></div>
+            </div>
+            <span style="font-size:11px;color:var(--ink2)">点击说话，说一句你的备考情况</span>
+            <div class="row" style="gap:3px;align-items:center;height:20px">
+              <span style="width:2px;height:8px;background:var(--line)"></span><span style="width:2px;height:14px;background:var(--line)"></span><span style="width:2px;height:20px;background:#c9c7c1"></span><span style="width:2px;height:11px;background:var(--line)"></span><span style="width:2px;height:17px;background:#c9c7c1"></span><span style="width:2px;height:7px;background:var(--line)"></span>
+            </div>
+          </div>
+          <div class="card" style="background:var(--fill2);border-style:dashed;font-size:11.5px;line-height:1.7">「我数学比较弱，每天能学四小时，两个月冲刺到 380 分，周末休息」</div>
+          <div class="st" style="font-size:11.5px">已解析 5 项参数<span class="more">全部可改</span></div>
+          <div class="row" style="flex-wrap:wrap;gap:5px">
+            <div class="chip on">考研</div><div class="chip on">数学（弱）</div><div class="chip on">4 小时/天</div><div class="chip on">2 个月</div><div class="chip on">每周 6 天</div><div class="chip">目标 380 分</div>
+          </div>
+          <div class="st" style="font-size:11.5px">示例话术 · 点击一键填入</div>
+          <div class="col" style="gap:6px">
+            <div class="card" style="padding:9px;font-size:11px;color:var(--ink2)">英语基础差、单词量不够，周末休息，每周学 5 天</div>
+            <div class="card" style="padding:9px;font-size:11px;color:var(--ink2)">全职备考，每天六小时以上，半年时间，专业课是短板</div>
+          </div>
+          <div class="field" style="height:36px;font-size:11px">也可以直接打字输入…</div>
+          <div class="card g" style="gap:8px;align-items:center;padding:9px"><span style="font-size:10.5px;color:var(--ink2);line-height:1.6">上次定制：11/04 · 考研 60 天 · 张雪峰　<span style="color:var(--acc)">复用参数</span></span></div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;flex-direction:column;gap:8px">
+          <div class="btn p" data-goto="s07">用这 5 项参数生成计划</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：AI 智能定制输入（语音 / 文本 / 示例快捷填入）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>顶部「语音 / 文字」双 Tab，对应结构图中两种输入方式效果等同的设计。</li>
+        <li><em>②</em>环境检测条说明浏览器能力：不支持语音时提示改用文字，不出现「点了没反应」。</li>
+        <li><em>③</em>识别结果先转成可编辑 chips 再生成，给用户确认与纠错的机会。</li>
+        <li><em>④</em>三条示例话术覆盖数学弱项、英语基础差、全职备考三种典型场景，点击即填入。</li>
+      </ul>
+      <div class="hint">麦克风权限被拒 / 识别失败：保留已识别片段并自动切到键盘输入。</div>
+    </div>
+  </article>
+
+  <!-- S07 -->
+  <article id="s07">
+    <div>
+      <div class="frame-head"><b>S07</b>计划生成与结果概览 · 步骤 3 / 3</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">你的专属计划</span><span class="rr">保存</span></div>
+        <div class="body" style="gap:10px">
+          <div class="card g" style="flex-direction:column;gap:8px;padding:12px">
+            <div class="row"><span class="dot on"></span><span style="font-size:11px;color:var(--ink2)">正在按张雪峰的节奏排期…</span></div>
+            <div class="bar"><i style="width:72%"></i></div>
+            <div class="row" style="gap:6px"><div class="ln s" style="width:52%"></div><div class="ln s" style="width:26%"></div></div>
+            <div class="row" style="gap:6px"><div class="ln s" style="width:38%"></div><div class="ln s" style="width:40%"></div></div>
+          </div>
+          <div class="card" style="flex-direction:column;gap:8px;padding:12px">
+            <div class="row"><span style="font-size:14px;font-weight:700">考研 · 英语一 + 数学一 + 政治</span></div>
+            <div class="row" style="gap:5px"><span class="tag">张雪峰</span><span class="tag">60 天</span><span class="tag">4 小时/天</span><span class="tag acc">数学加权</span></div>
+            <div class="row" style="gap:0;padding-top:6px;border-top:1px solid var(--line2)">
+              <div class="kv"><b>60</b><span>天</span></div><div class="kv"><b>168</b><span>个任务</span></div><div class="kv"><b>240</b><span>总学时</span></div>
+            </div>
+          </div>
+          <div class="st" style="font-size:11.5px">三阶段拆解</div>
+          <div class="card" style="flex-direction:column;gap:7px;padding:10px">
+            <div class="row"><span class="tag acc">基础期</span><span style="font-size:10.5px;color:var(--ink3)">第 1–24 天 · 96 学时</span></div>
+            <div class="ln s" style="width:94%"></div><div class="ln s" style="width:72%"></div>
+          </div>
+          <div class="card" style="flex-direction:column;gap:7px;padding:10px">
+            <div class="row"><span class="tag">强化期</span><span style="font-size:10.5px;color:var(--ink3)">第 25–48 天 · 96 学时</span></div>
+            <div class="ln s" style="width:88%"></div><div class="ln s" style="width:64%"></div>
+          </div>
+          <div class="card" style="flex-direction:column;gap:7px;padding:10px">
+            <div class="row"><span class="tag">冲刺期</span><span style="font-size:10.5px;color:var(--ink3)">第 49–60 天 · 48 学时</span></div>
+            <div class="ln s" style="width:80%"></div><div class="ln s" style="width:56%"></div>
+          </div>
+          <div class="btn s dash" data-goto="s10">不满意？跟 AI 说说怎么改</div>
+          <div class="card g" style="gap:8px;align-items:flex-start;padding:9px"><span style="font-size:10.5px;color:var(--ink2);line-height:1.6">阶段划分与导师方法论一致；生成后每日任务仍可单独拖动调整</span></div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;gap:8px">
+          <div class="btn s" style="flex:1">重新生成</div>
+          <div class="btn p" style="flex:1.6" data-goto="s08">查看周计划</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：学习计划生成（大模型生成 / 计划调整）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>等待态用「导师名 + 进度条 + 骨架屏」呈现，让等待可解释。</li>
+        <li><em>②</em>结果先给结论（天数 / 任务数 / 总学时）再给细节，符合「先判断值不值」。</li>
+        <li><em>③</em>三阶段是导师方法论的具象化，「数学加权」标签说明弱项已生效。</li>
+        <li><em>④</em>「保存」在右上，未登录点击跳 S02，登录后自动入库；不满意可直接进 S10 对话调整。</li>
+      </ul>
+      <div class="hint">失败态：超时给「精简版计划」兜底 + 重试，不出现空白页。</div>
+    </div>
+  </article>
+
+  <!-- S08 -->
+  <article id="s08">
+    <div>
+      <div class="frame-head"><b>S08</b>周计划日程表 · 每日执行</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">第 3 周 · 11/09–11/15</span><span class="rr" data-goto="s11">导出</span></div>
+        <div class="body" style="gap:9px">
+          <div class="row" style="justify-content:space-between">
+            <div class="btn mini" style="width:34px;padding:0">‹</div>
+            <div class="row" style="gap:6px"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="btn mini" style="width:34px;padding:0">›</div>
+          </div>
+          <div class="row" style="gap:4px">
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--fill2)"><div style="font-size:9px;color:var(--ink3)">一</div><div style="font-size:12px;font-weight:700">09</div></div>
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--fill2)"><div style="font-size:9px;color:var(--ink3)">二</div><div style="font-size:12px;font-weight:700">10</div></div>
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--acc-bg);border:1px solid var(--acc)"><div style="font-size:9px;color:var(--acc)">三</div><div style="font-size:12px;font-weight:700;color:#2f3d48">11</div></div>
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--fill2)"><div style="font-size:9px;color:var(--ink3)">四</div><div style="font-size:12px;font-weight:700">12</div></div>
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--fill2)"><div style="font-size:9px;color:var(--ink3)">五</div><div style="font-size:12px;font-weight:700">13</div></div>
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--fill2)"><div style="font-size:9px;color:var(--ink3)">六</div><div style="font-size:12px;font-weight:700">14</div></div>
+            <div style="flex:1;text-align:center;padding:6px 0;border-radius:3px;background:var(--fill2);opacity:.55"><div style="font-size:9px;color:var(--ink3)">日</div><div style="font-size:12px;font-weight:700">15</div></div>
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:10.5px;color:var(--ink3)"><span>今日 3 项 · 约 4 小时</span><span>已完成 1 / 3</span></div>
+          <div class="card" style="align-items:flex-start">
+            <div class="ck on" style="margin-top:2px"></div>
+            <div class="col" style="flex:1;gap:4px">
+              <div class="row" style="gap:6px"><span style="font-size:12px;font-weight:700">英语 · 核心词汇 Unit 12</span></div>
+              <div class="ln s" style="width:88%"></div>
+              <div class="row" style="gap:5px"><span class="tag">07:30–08:30</span><span class="tag">60 min</span><span class="tag acc">已完成</span></div>
+            </div>
+          </div>
+          <div class="card on" style="align-items:flex-start" data-goto="s09">
+            <div class="ck" style="margin-top:2px"></div>
+            <div class="col" style="flex:1;gap:4px">
+              <div class="row" style="gap:6px"><span style="font-size:12px;font-weight:700">数学 · 多元函数微分</span><span class="tag acc">短板加强</span></div>
+              <div class="ln s" style="width:80%"></div>
+              <div class="row" style="gap:5px"><span class="tag">09:00–11:00</span><span class="tag">120 min</span><span class="tag">进行中</span></div>
+            </div>
+            <span style="font-size:14px;color:var(--ink3)">›</span>
+          </div>
+          <div class="card" style="align-items:flex-start">
+            <div class="ck" style="margin-top:2px"></div>
+            <div class="col" style="flex:1;gap:4px">
+              <div class="row" style="gap:6px"><span style="font-size:12px;font-weight:700">政治 · 马原 第一章</span></div>
+              <div class="ln s" style="width:84%"></div>
+              <div class="row" style="gap:5px"><span class="tag">20:00–21:00</span><span class="tag">60 min</span><span class="tag">待开始</span></div>
+            </div>
+          </div>
+          <div class="btn s dash" style="margin-top:2px" data-goto="s10">＋ 让 AI 重排今天（本周有 2 天未达标）</div>
+          <div class="card" style="flex-direction:column;gap:8px;padding:10px">
+            <div class="row"><span style="font-size:11px;font-weight:700">本周学习时长</span><span class="sp"></span><span style="font-size:10px;color:var(--ink3)">合计 14.5 h</span></div>
+            <div class="row" style="gap:9px;align-items:flex-end;height:38px">
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:70%;background:var(--acc);opacity:.4;border-radius:1px"></span></div>
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:45%;background:var(--fill);border-radius:1px"></span></div>
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:88%;background:var(--acc);opacity:.4;border-radius:1px"></span></div>
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:60%;background:var(--fill);border-radius:1px"></span></div>
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:30%;background:var(--fill);border-radius:1px"></span></div>
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:2px;background:var(--line);border-radius:1px"></span></div>
+              <div style="flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%"><span style="width:16px;height:2px;background:var(--line);border-radius:1px"></span></div>
+            </div>
+            <div class="row" style="justify-content:space-between;font-size:8.5px;color:var(--ink3)"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          </div>
+          <div class="card g" style="flex-direction:column;gap:5px;padding:9px">
+            <div class="row"><span style="font-size:10.5px;font-weight:700">明日 11/12 预览</span><span class="sp"></span><span style="font-size:9.5px;color:var(--ink3)">3 项 · 4 h</span></div>
+            <div class="ln s" style="width:82%"></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div data-goto="s01"><span class="ic"></span>首页</div>
+          <div class="on"><span class="ic"></span>计划</div>
+          <div data-goto="s13"><span class="ic"></span>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：学习计划生成（日程表）· 计划导出入口</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>周圆点 + 日期条 + 今日任务三层信息，先看全局再落到今天。</li>
+        <li><em>②</em>任务卡统一四要素：时间段 / 科目 / 时长 / 状态，便于对照日历与打印稿。</li>
+        <li><em>③</em>短板科目带「短板加强」标签，体现导师定制而非通用模板。</li>
+        <li><em>④</em>底部「让 AI 重排」是差异点：进度落后时按剩余天数自动压缩任务（S10）。</li>
+      </ul>
+      <div class="hint">右上「导出」进入 S11：打印 / 导出日历 / 存图片。</div>
+    </div>
+  </article>
+
+  <!-- S09 -->
+  <article id="s09">
+    <div>
+      <div class="frame-head"><b>S09</b>任务详情与打卡 · 执行闭环</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">任务详情</span><span class="rr">···</span></div>
+        <div class="body" style="gap:10px">
+          <div class="row" style="gap:6px"><span class="tag">数学一</span><span class="tag">强化期 · 第 3 周</span><span class="tag acc">短板加强</span></div>
+          <div style="font-size:15px;font-weight:700;line-height:1.4">多元函数微分：概念与偏导计算</div>
+          <div class="row" style="gap:6px"><span class="tag">11/11 周三</span><span class="tag">09:00–11:00</span><span class="tag">120 min</span></div>
+          <div class="st" style="font-size:11.5px">今日学习内容</div>
+          <div class="col" style="gap:8px">
+            <div class="row" style="align-items:flex-start;gap:8px"><div class="ck on" style="margin-top:1px"></div><div class="col" style="flex:1;gap:4px"><span style="font-size:11.5px">看视频课 第 12 讲（约 40 min）</span><div class="ln s" style="width:64%"></div></div></div>
+            <div class="row" style="align-items:flex-start;gap:8px"><div class="ck" style="margin-top:1px"></div><div class="col" style="flex:1;gap:4px"><span style="font-size:11.5px">做课后习题 1–12 题</span><div class="ln s" style="width:48%"></div></div></div>
+            <div class="row" style="align-items:flex-start;gap:8px"><div class="ck" style="margin-top:1px"></div><div class="col" style="flex:1;gap:4px"><span style="font-size:11.5px">整理错题到错题本</span><div class="ln s" style="width:56%"></div></div></div>
+          </div>
+          <div class="st" style="font-size:11.5px">配套资料<span class="more">2 个附件</span></div>
+          <div class="row" style="gap:8px">
+            <div class="card" style="flex:1;gap:7px;align-items:center;padding:8px"><div class="img" style="width:26px;height:26px;font-size:0"></div><div class="col" style="gap:3px"><div class="ln s" style="width:52px"></div><div class="ln s" style="width:30px"></div></div></div>
+            <div class="card" style="flex:1;gap:7px;align-items:center;padding:8px"><div class="img" style="width:26px;height:26px;font-size:0"></div><div class="col" style="gap:3px"><div class="ln s" style="width:44px"></div><div class="ln s" style="width:26px"></div></div></div>
+          </div>
+          <div class="st" style="font-size:11.5px">学习笔记</div>
+          <div class="field" style="height:56px;align-items:flex-start;padding-top:9px">记点什么…（自动保存）</div>
+          <div class="sp"></div>
+          <div class="card g" style="gap:8px;align-items:center;padding:9px">
+            <div style="width:20px;height:20px;border:1px solid var(--acc);border-radius:50%;background:var(--acc-bg);flex:none"></div>
+            <span style="font-size:10.5px;color:var(--ink2);line-height:1.6">打卡反馈示意：连续打卡 12 天，本周进度 3/6</span>
+          </div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;gap:8px">
+          <div class="btn s" style="flex:1">跳过 / 顺延</div>
+          <div class="btn p" style="flex:1.8">完成打卡</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：学习计划生成（任务执行与反馈）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>把「学什么」拆成可勾选的小步骤，降低启动阻力。</li>
+        <li><em>②</em>笔记自动保存，不做显式保存按钮，避免误丢失。</li>
+        <li><em>③</em>底部仅两个动作：跳过（顺延）/ 完成打卡，选择不超过 2 个。</li>
+        <li><em>④</em>打卡反馈用轻量卡片而非全屏弹窗，看完即走不打断节奏。</li>
+      </ul>
+      <div class="hint">跳过必须选原因（时间不够 / 难度太高 / 状态不好），原因回传用于次日重排。</div>
+    </div>
+  </article>
+
+  <!-- S10 -->
+  <article id="s10">
+    <div>
+      <div class="frame-head"><b>S10</b>AI 对话调整计划 · 计划重排</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">关闭</span><span class="t">调整学习计划</span><span class="rr">历史</span></div>
+        <div class="body" style="gap:9px;background:#fcfbf9">
+          <div class="row" style="gap:6px;justify-content:center"><span class="tag">导师：张雪峰</span><span class="tag">当前：60 天 / 4h 每天</span></div>
+          <div class="bub ai">我看过你这周的完成情况：数学有 2 天没跟上，英语和政治都在计划内。<br>要我帮你重排吗？可以改时长、调科目权重，或者整体推迟。</div>
+          <div class="bub me">每天少学 1 小时，数学多排一点，总天数别变</div>
+          <div class="bub ai">已经按这个思路重排完了，改动如下：</div>
+          <div class="card" style="flex-direction:column;gap:7px;padding:10px;border-color:#c9d6df;background:#fff">
+            <div class="row" style="font-size:10.5px;color:var(--ink3)"><span style="flex:1">项目</span><span style="width:72px;text-align:right">原</span><span style="width:72px;text-align:right">新</span></div>
+            <div class="row" style="font-size:11px"><span style="flex:1">每日时长</span><span style="width:72px;text-align:right;color:var(--ink3);text-decoration:line-through">4 h</span><span style="width:72px;text-align:right;font-weight:700">3 h</span></div>
+            <div class="row" style="font-size:11px"><span style="flex:1">数学学时</span><span style="width:72px;text-align:right;color:var(--ink3);text-decoration:line-through">60</span><span style="width:72px;text-align:right;font-weight:700">72</span></div>
+            <div class="row" style="font-size:11px"><span style="flex:1">总任务</span><span style="width:72px;text-align:right;color:var(--ink3);text-decoration:line-through">168</span><span style="width:72px;text-align:right;font-weight:700">152</span></div>
+            <div class="row" style="font-size:11px"><span style="flex:1">总天数</span><span style="width:72px;text-align:right;color:var(--ink3)">60</span><span style="width:72px;text-align:right;font-weight:700">60</span></div>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:5px">
+            <div class="chip">再把周末空出来</div><div class="chip">英语也加一点</div><div class="chip">推迟一周</div><div class="chip">恢复原计划</div>
+          </div>
+          <div class="sp"></div>
+          <div class="card g" style="gap:7px;align-items:center;padding:9px"><span style="font-size:10.5px;color:var(--ink2);line-height:1.6">调整只影响未开始的任务，已打卡的记录不会被改动</span></div>
+          <div class="row" style="gap:7px"><div class="field" style="flex:1;height:38px">说说你想怎么改…</div><div class="btn mini" style="height:38px;border-color:var(--acc);color:var(--acc);font-weight:700">发送</div></div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;gap:8px">
+          <div class="btn s" style="flex:1">撤销</div>
+          <div class="btn p" style="flex:1.8" data-goto="s08">应用调整</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：学习计划生成 / 计划调整（大模型对话生成与重排）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>对话式调整是结构图中的核心差异点：用自然语言改计划，而不是重填表单。</li>
+        <li><em>②</em>AI 先给判断（哪科落后），再给动作，避免用户自己分析进度。</li>
+        <li><em>③</em>重排结果用「原 → 新」对照表呈现，变更可解释、可核对。</li>
+        <li><em>④</em>快捷 chips 覆盖高频诉求；「撤销」常驻，降低调整的心理成本。</li>
+      </ul>
+      <div class="hint">应用后回到 S08，并标注「本次调整由 AI 于 11/11 生成」，保留可追溯记录。</div>
+    </div>
+  </article>
+
+  <!-- S11 -->
+  <article id="s11">
+    <div>
+      <div class="frame-head"><b>S11</b>导出与使用 · 打印 / 日历 / 分享</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l">‹</span><span class="t">导出与使用</span><span class="rr"></span></div>
+        <div class="body" style="gap:10px">
+          <div class="st" style="font-size:11.5px">选择导出方式</div>
+          <div class="card on" style="align-items:center;gap:10px;padding:11px">
+            <div class="sw2 acc"></div>
+            <div class="col" style="flex:1;gap:5px"><span style="font-size:12px;font-weight:700">打印计划表</span><div class="ln s" style="width:88%"></div></div>
+            <div style="width:15px;height:15px;border:1.5px solid var(--acc);border-radius:50%;position:relative;flex:none"><span style="position:absolute;inset:3px;background:var(--acc);border-radius:50%"></span></div>
+          </div>
+          <div class="card" style="align-items:center;gap:10px;padding:11px">
+            <div class="sw2"></div>
+            <div class="col" style="flex:1;gap:5px"><span style="font-size:12px;font-weight:700">导出到手机日历（.ics）</span><div class="ln s" style="width:76%"></div></div>
+            <div style="width:15px;height:15px;border:1.5px solid var(--line);border-radius:50%;flex:none"></div>
+          </div>
+          <div class="card" style="align-items:center;gap:10px;padding:11px">
+            <div class="sw2"></div>
+            <div class="col" style="flex:1;gap:5px"><span style="font-size:12px;font-weight:700">存为图片分享</span><div class="ln s" style="width:64%"></div></div>
+            <div style="width:15px;height:15px;border:1.5px solid var(--line);border-radius:50%;flex:none"></div>
+          </div>
+          <div class="st" style="font-size:11.5px">A4 打印预览<span class="more">共 6 页</span></div>
+          <div class="img" style="height:196px;border-radius:2px;flex-direction:column;gap:7px;padding:12px">
+            <div style="width:80%;height:146px;background:#fff;border:1px solid var(--line);padding:9px;display:flex;flex-direction:column;gap:5px">
+              <div class="ln s" style="width:52%"></div>
+              <div class="ln s" style="width:80%"></div>
+              <div style="flex:1;border:1px solid var(--line2);background:repeating-linear-gradient(0deg,#fdfcf9,#fdfcf9 11px,#eeece6 11px,#eeece6 12px)"></div>
+            </div>
+            <span style="font-size:9.5px">预览占位 · 每页含日期 / 任务 / 勾选框</span>
+          </div>
+          <div class="row" style="gap:6px;align-items:flex-start">
+            <div class="ck on" style="margin-top:2px"></div>
+            <span style="font-size:10.5px;color:var(--ink2);line-height:1.6">导出后自动开启日程提醒（每天 08:45）</span>
+          </div>
+          <div class="st" style="font-size:11.5px">导出记录</div>
+          <div class="col" style="gap:0">
+            <div class="row" style="justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:11px">11-04 打印计划表 · 6 页</span><span style="font-size:10.5px;color:var(--acc)">成功</span></div>
+            <div class="row" style="justify-content:space-between;padding:8px 2px"><span style="font-size:11px">10-28 导出到日历 · 60 条</span><span style="font-size:10.5px;color:var(--acc)">成功</span></div>
+          </div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff">
+          <div class="btn p">导出 / 打印</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：计划导出与使用（打印计划 / 导出到手机日历）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>三种导出方式平铺单选，打印为默认项（对应结构图「打印计划」为主场景）。</li>
+        <li><em>②</em>先给 A4 打印预览再执行导出，避免打出一堆废纸，是可预期的关键一步。</li>
+        <li><em>③</em>导出日历同时给出提醒时间勾选项，对应「按日程同步提醒」。</li>
+        <li><em>④</em>底部记录上次导出时间，形成使用闭环反馈。</li>
+      </ul>
+      <div class="hint">导出需登录：未登录时先触发 S02，导出完成后回到本页并保留选择项。</div>
+    </div>
+  </article>
+
+  <!-- S12 -->
+  <article id="s12">
+    <div>
+      <div class="frame-head"><b>S12</b>我的计划 · 多计划管理</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l"></span><span class="t">我的计划</span><span class="rr" data-goto="s03">＋ 新建</span></div>
+        <div class="body" style="gap:10px">
+          <div class="row" style="gap:6px"><div class="chip on" style="flex:1;justify-content:center">进行中 2</div><div class="chip" style="flex:1;justify-content:center">已完成 1</div><div class="chip" style="flex:1;justify-content:center">归档 3</div></div>
+          <div class="card" style="flex-direction:column;gap:9px;padding:12px">
+            <div class="row"><span style="font-size:13px;font-weight:700">考研 · 英语一 + 数学一 + 政治</span><span class="sp"></span><span class="tag acc">进行中</span></div>
+            <div class="row" style="gap:5px"><span class="tag">张雪峰</span><span class="tag">60 天</span><span class="tag">还剩 38 天</span></div>
+            <div class="bar" style="height:7px"><i style="width:37%"></i></div>
+            <div class="row" style="justify-content:space-between;font-size:10px;color:var(--ink3)"><span>已完成 22 / 60 天</span><span>今日 1/3 项</span></div>
+            <div class="row" style="gap:8px;padding-top:2px"><div class="btn mini" style="flex:1" data-goto="s08">查看周计划</div><div class="btn mini" style="flex:1" data-goto="s11">导出</div></div>
+          </div>
+          <div class="card" style="flex-direction:column;gap:9px;padding:12px">
+            <div class="row"><span style="font-size:13px;font-weight:700">CET-4 · 词汇 + 听力</span><span class="sp"></span><span class="tag acc">进行中</span></div>
+            <div class="row" style="gap:5px"><span class="tag">刘晓燕</span><span class="tag">30 天</span><span class="tag">还剩 21 天</span></div>
+            <div class="bar" style="height:7px"><i style="width:30%"></i></div>
+            <div class="row" style="justify-content:space-between;font-size:10px;color:var(--ink3)"><span>已完成 9 / 30 天</span><span>今日 0/2 项</span></div>
+            <div class="row" style="gap:8px;padding-top:2px"><div class="btn mini" style="flex:1">查看周计划</div><div class="btn mini" style="flex:1">···</div></div>
+          </div>
+          <div class="card" style="flex-direction:column;gap:9px;padding:12px;opacity:.72">
+            <div class="row"><span style="font-size:13px;font-weight:700">教资 · 综合素质</span><span class="sp"></span><span class="tag">已完成</span></div>
+            <div class="row" style="gap:5px"><span class="tag">徐涛</span><span class="tag">45 天</span><span class="tag">平均 3.4 h/天</span></div>
+            <div class="bar" style="height:7px"><i style="width:100%"></i></div>
+            <div class="row" style="justify-content:space-between;font-size:10px;color:var(--ink3)"><span>已完成 45 / 45 天</span><span>连续 21 天</span></div>
+          </div>
+          <div class="btn dash" style="height:46px;font-size:12px" data-goto="s03">＋ 定制一个新计划</div>
+          <div class="sp"></div>
+        </div>
+        <div class="tabbar">
+          <div data-goto="s01"><span class="ic"></span>首页</div>
+          <div class="on"><span class="ic"></span>计划</div>
+          <div data-goto="s13"><span class="ic"></span>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：学习计划生成结果的管理</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>支持同时进行多个计划（考研 + 四六级），用状态 Tab 分组。</li>
+        <li><em>②</em>每卡固定四段：标题 / 导师与周期 / 进度条 / 数据与操作，可横向对比。</li>
+        <li><em>③</em>进度用「已完成 + 剩余」双口径，比百分比更有临场感。</li>
+        <li><em>④</em>卡片内直达「查看周计划」与「导出」，缩短高频路径。</li>
+      </ul>
+      <div class="hint">空状态需单独设计：插画占位 + 「还没有计划，3 分钟定制一个」按钮。</div>
+    </div>
+  </article>
+
+  <!-- S13 -->
+  <article id="s13">
+    <div>
+      <div class="frame-head"><b>S13</b>个人中心 / 设置 · PWA 与偏好</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l"></span><span class="t">我的</span><span class="rr">设置</span></div>
+        <div class="body" style="gap:9px">
+          <div class="row" style="gap:11px;align-items:center">
+            <div class="avat" style="width:50px;height:50px"></div>
+            <div class="col" style="gap:5px;flex:1">
+              <div class="row" style="gap:6px"><span style="font-size:14px;font-weight:700">同学 138****0000</span><span class="tag">免费版</span></div>
+              <div class="ln s" style="width:52%"></div>
+            </div>
+            <span style="font-size:14px;color:var(--ink3)">›</span>
+          </div>
+          <div class="row" style="gap:8px;padding:10px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)">
+            <div class="kv" style="align-items:center"><b>12</b><span>连续打卡</span></div>
+            <div class="kv" style="align-items:center"><b>86</b><span>完成任务</span></div>
+            <div class="kv" style="align-items:center"><b>42h</b><span>累计学习</span></div>
+          </div>
+          <div class="card" style="align-items:center;gap:9px;padding:10px;background:var(--fill2)">
+            <div style="width:24px;height:24px;border:1px solid var(--acc);border-radius:3px;background:var(--acc-bg);flex:none"></div>
+            <div class="col" style="flex:1;gap:4px"><span style="font-size:11.5px;font-weight:700">添加到手机主屏 · 像 App 一样用</span><div class="ln s" style="width:72%"></div></div>
+            <div class="btn mini" style="border-color:var(--acc);color:var(--acc);font-weight:700">安装</div>
+          </div>
+          <div class="st" style="font-size:11.5px">计划与数据</div>
+          <div class="col" style="gap:0">
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:12px">我的计划</span><span style="font-size:12px;color:var(--ink3)" data-goto="s12">2 个 ›</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:12px">导出与打印</span><span style="font-size:12px;color:var(--ink3)" data-goto="s11">›</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:12px">学习记录</span><span style="font-size:12px;color:var(--ink3)" data-goto="s14">›</span></div>
+          </div>
+          <div class="st" style="font-size:11.5px">偏好</div>
+          <div class="col" style="gap:0">
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:12px">默认导师</span><span style="font-size:12px;color:var(--ink3)">张雪峰 ›</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:12px">每日提醒</span><div style="width:34px;height:19px;border:1px solid var(--acc);border-radius:10px;background:var(--acc-bg);position:relative;flex:none"><span style="position:absolute;right:2px;top:2px;width:13px;height:13px;background:var(--acc);border-radius:50%;display:block"></span></div></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px"><span style="font-size:12px">浏览器能力检测</span><span style="font-size:11px;color:var(--acc)">语音可用 ✓</span></div>
+          </div>
+          <div class="card g" style="gap:8px;align-items:center;padding:9px"><span style="font-size:10.5px;color:var(--ink2);line-height:1.6">检测结果决定 S06 默认展示语音还是文字输入</span></div>
+          <div class="card" style="align-items:center;gap:9px;padding:10px;background:var(--fill2)">
+            <div style="width:24px;height:24px;border:1px solid var(--acc);border-radius:3px;background:var(--acc-bg);flex:none"></div>
+            <div class="col" style="flex:1;gap:4px"><span style="font-size:11.5px;font-weight:700">升级进阶版 · 解锁 AI 无限重排</span><div class="ln s" style="width:70%"></div></div>
+            <div class="btn mini" style="border-color:var(--acc);color:var(--acc);font-weight:700" data-goto="s15">了解</div>
+          </div>
+          <div class="col" style="gap:0">
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><span style="font-size:12px">关于与反馈</span><span style="font-size:12px;color:var(--ink3)">v1.0 ›</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px"><span style="font-size:12px">退出登录</span><span style="font-size:12px;color:var(--ink3)">›</span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div data-goto="s01"><span class="ic"></span>首页</div>
+          <div data-goto="s12"><span class="ic"></span>计划</div>
+          <div class="on"><span class="ic"></span>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：PWA 移动端（添加主屏 / 浏览器环境识别）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>顶部「身份 + 三个成就数字」，用连续打卡制造留存动力。</li>
+        <li><em>②</em>「添加到手机主屏」作为一级卡片，对应 PWA 免下载安装的核心卖点。</li>
+        <li><em>③</em>「浏览器能力检测」显性化语音识别可用性，与 S06 的检测条同源。</li>
+        <li><em>④</em>设置项分「计划与数据 / 偏好」两组，右侧值 + 箭头，交互可预期。</li>
+      </ul>
+      <div class="hint">提醒开关需与通知权限联动；权限被拒时给出开启引导文案。</div>
+    </div>
+  </article>
+
+  <!-- S14 -->
+  <article id="s14">
+    <div>
+      <div class="frame-head"><b>S14</b>学习数据 · 打卡日历与趋势</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l" data-goto="s13">‹ 我的</span><span class="t">学习数据</span><span class="rr">周报</span></div>
+        <div class="body" style="gap:11px">
+          <div class="row" style="gap:0;padding-bottom:9px;border-bottom:1px solid var(--line2)">
+            <div class="kv" style="align-items:center"><b>12</b><span>连续打卡</span></div>
+            <div class="kv" style="align-items:center"><b>42h</b><span>累计学习</span></div>
+            <div class="kv" style="align-items:center"><b>86</b><span>完成任务</span></div>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span class="st" style="font-size:11.5px">11 月打卡</span>
+            <span style="font-size:10.5px;color:var(--ink3)">本月 21 / 30 天</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+            <span style="font-size:8.5px;color:var(--ink3);text-align:center">一</span><span style="font-size:8.5px;color:var(--ink3);text-align:center">二</span><span style="font-size:8.5px;color:var(--ink3);text-align:center">三</span><span style="font-size:8.5px;color:var(--ink3);text-align:center">四</span><span style="font-size:8.5px;color:var(--ink3);text-align:center">五</span><span style="font-size:8.5px;color:var(--ink3);text-align:center">六</span><span style="font-size:8.5px;color:var(--ink3);text-align:center">日</span>
+            <span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:#fff"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--fill2)"></span>
+            <span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:#fff"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span>
+            <span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:#fff"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1.5px solid var(--acc);border-radius:2px;background:#fff"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--fill2)"></span>
+            <span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--fill2)"></span><span style="height:22px;border:1px solid var(--line2);border-radius:2px;background:var(--fill2)"></span>
+          </div>
+          <div class="row" style="gap:8px;align-items:center">
+            <span style="font-size:9px;color:var(--ink3)">少</span>
+            <span style="width:12px;height:12px;border:1px solid var(--line2);border-radius:2px;background:#fff;display:block"></span>
+            <span style="width:12px;height:12px;border:1px solid var(--line2);border-radius:2px;background:var(--acc-bg);display:block"></span>
+            <span style="width:12px;height:12px;border:1px solid var(--acc);border-radius:2px;background:#fff;display:block"></span>
+            <span style="font-size:9px;color:var(--ink3)">多</span>
+            <span class="sp"></span>
+            <span style="font-size:10px;color:var(--ink3)">未打卡 9 天 · 补卡 0</span>
+          </div>
+          <div class="st" style="font-size:11.5px">本周时长<span class="more">6 天 · 23.5h</span></div>
+          <div class="row" style="gap:6px;align-items:flex-end;height:78px;padding:0 2px">
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:34px;background:var(--acc-bg);border:1px solid #c9d6df;border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">一</span></div>
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:48px;background:var(--acc-bg);border:1px solid #c9d6df;border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">二</span></div>
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:22px;background:var(--fill);border:1px solid var(--line);border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">三</span></div>
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:56px;background:var(--acc-bg);border:1px solid #c9d6df;border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">四</span></div>
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:40px;background:var(--acc-bg);border:1px solid #c9d6df;border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">五</span></div>
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:30px;background:var(--acc-bg);border:1px solid #c9d6df;border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">六</span></div>
+            <div class="col" style="flex:1;align-items:center;gap:4px;justify-content:flex-end"><div style="width:100%;height:8px;background:var(--fill);border:1px dashed var(--line);border-radius:2px"></div><span style="font-size:8.5px;color:var(--ink3)">日</span></div>
+          </div>
+          <div class="st" style="font-size:11.5px">科目投入分布</div>
+          <div class="bar" style="height:9px;display:flex;background:var(--fill)">
+            <i style="width:38%;background:var(--acc);opacity:.55;border-radius:0"></i><i style="width:32%;background:var(--acc);opacity:.38;border-radius:0"></i><i style="width:18%;background:var(--acc);opacity:.24;border-radius:0"></i><i style="width:12%;background:var(--acc);opacity:.14;border-radius:0"></i>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <span style="font-size:9.5px;color:var(--ink2)">数学 38%</span>
+            <span style="font-size:9.5px;color:var(--ink2)">英语 32%</span>
+            <span style="font-size:9.5px;color:var(--ink2)">政治 18%</span>
+            <span style="font-size:9.5px;color:var(--ink2)">专业课 12%</span>
+          </div>
+          <div class="card g" style="flex-direction:column;gap:6px;padding:10px">
+            <span style="font-size:11px;font-weight:700">AI 洞察</span>
+            <span style="font-size:10.5px;color:var(--ink2);line-height:1.7">数学任务完成率 68%，低于计划 12%。建议下周把数学前置到早间时段，并把每日数学任务从 2 项降到 1 项。</span>
+            <div class="row" style="gap:6px"><span class="tag acc">应用到下周</span><span class="tag">忽略</span></div>
+          </div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;gap:8px">
+          <div class="btn s" style="flex:1">导出记录</div>
+          <div class="btn p" style="flex:1.4" data-goto="s12">生成学习周报</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：学习数据与复盘（打卡记录 → 趋势 → 调整建议）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>日历热力是第一视觉，直接回答「我有没有坚持」；空格与未打卡日一眼可辨。</li>
+        <li><em>②</em>本周柱状图不做成复杂图表，只保留「比昨天多还是少」的相对高度。</li>
+        <li><em>③</em>科目分布用单色透明度分层，避免引入第二个主色，维持低保真风格。</li>
+        <li><em>④</em>AI 洞察必须给「可执行动作」，点击即回写到下周计划，形成数据闭环。</li>
+      </ul>
+      <div class="hint">数据口径：完成率 = 完成任务数 / 计划任务数；补卡不计入连续天数。</div>
+    </div>
+  </article>
+
+  <!-- S15 -->
+  <article id="s15">
+    <div>
+      <div class="frame-head"><b>S15</b>进阶版权益 · 升级与订阅</div>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="r"><i></i><i></i><i></i><span style="margin-left:4px">100%</span></span></div>
+        <div class="nav"><span class="l" data-goto="s13">‹</span><span class="t">进阶版</span><span class="rr">客服</span></div>
+        <div class="body" style="gap:11px">
+          <div class="card" style="flex-direction:column;gap:8px;padding:14px;background:var(--acc-bg);border-color:#c9d6df">
+            <span style="font-size:16px;font-weight:700;letter-spacing:.4px">解锁 AI 无限重排</span>
+            <span style="font-size:10.5px;color:var(--ink2);line-height:1.7">免费版每月 3 次重排，进阶版不限次数，还能按「本周实际」自动校准后 7 天。</span>
+            <div class="row" style="gap:6px"><span class="tag acc">当前：免费版</span><span class="tag">已用 2 / 3 次</span></div>
+          </div>
+          <div class="st" style="font-size:11.5px">进阶版权益</div>
+          <div class="col" style="gap:0">
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><div class="row" style="gap:8px"><span class="ck on"></span><span style="font-size:12px">AI 重排不限次数</span></div><span style="font-size:10.5px;color:var(--ink3)">免费 3 次/月</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><div class="row" style="gap:8px"><span class="ck on"></span><span style="font-size:12px">多计划并行（考研 + 四级）</span></div><span style="font-size:10.5px;color:var(--ink3)">免费 1 个</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><div class="row" style="gap:8px"><span class="ck on"></span><span style="font-size:12px">导出 PDF / 无水印打印</span></div><span style="font-size:10.5px;color:var(--ink3)">免费含水印</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line2)"><div class="row" style="gap:8px"><span class="ck on"></span><span style="font-size:12px">导师方法论全文 + 话术库</span></div><span style="font-size:10.5px;color:var(--ink3)">免费节选</span></div>
+            <div class="row" style="justify-content:space-between;padding:10px 2px"><div class="row" style="gap:8px"><span class="ck on"></span><span style="font-size:12px">每周学习周报 + 趋势解读</span></div><span style="font-size:10.5px;color:var(--ink3)">免费无</span></div>
+          </div>
+          <div class="st" style="font-size:11.5px">选择方案</div>
+          <div class="seg"><div>月付</div><div class="on">连续包月</div><div>季付</div></div>
+          <div class="card on" style="flex-direction:column;gap:7px;padding:12px">
+            <div class="row" style="align-items:baseline;gap:6px"><span style="font-size:22px;font-weight:700">¥1</span><span style="font-size:11px;color:var(--ink2)">首月</span><span class="sp"></span><span class="tag acc">立省 89%</span></div>
+            <div class="ln s" style="width:80%"></div>
+            <span style="font-size:10px;color:var(--ink3)">次月起 ¥9.9 / 月，随时可取消，取消后权益保留至当期结束</span>
+          </div>
+          <div class="card g" style="align-items:center;gap:9px;padding:9px">
+            <span class="ck on"></span>
+            <span style="font-size:10.5px;color:var(--ink2);line-height:1.6">已阅读并同意《会员服务协议》，到期自动续费可随时关闭</span>
+          </div>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line2);padding:10px 16px;background:#fff;display:flex;flex-direction:column;gap:6px">
+          <div class="btn p">立即升级 · ¥1 开通首月</div>
+          <span style="font-size:9.5px;color:var(--ink3);text-align:center">支持微信支付 / 支付宝</span>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="mod">对应模块：商业化（免费版 / 进阶版权益分层）</span>
+      <h4>设计说明</h4>
+      <ul>
+        <li><em>①</em>权益逐条对照「免费版有什么」，只讲差异不讲形容词，减少决策成本。</li>
+        <li><em>②</em>首屏先给「当前已用 2/3 次」的进度，把升级动机放在即将触达上限的时刻。</li>
+        <li><em>③</em>首月 ¥1 降低尝试门槛，续费价与取消方式在价格卡内明示，避免投诉。</li>
+        <li><em>④</em>协议勾选与支付方式前置到按钮上方，支付页不再二次确认。</li>
+      </ul>
+      <div class="hint">未登录点升级先走 S02；支付失败回到本页并保留所选方案与勾选状态。</div>
+    </div>
+  </article>
+
+  </div>
+</div>
+
+<div class="map">
+  <div class="mapbox">
+    <h2>功能结构 → 页面映射</h2>
+    <p>按功能结构图的 7 个一级模块逐一落到页面，确保每个功能点在原型中有落点、无遗漏。</p>
+    <table>
+      <tr><th style="width:132px">一级模块</th><th style="width:230px">功能点（结构图二级）</th><th style="width:120px">承载页面</th><th>关键交互说明</th></tr>
+      <tr><td rowspan="2"><b>用户账户</b></td><td>登录与注册入口</td><td>S02</td><td class="c">手机号 + 验证码一步完成，注册登录合并</td></tr>
+      <tr><td>开始定制计划主入口</td><td>S01</td><td class="c">首屏主按钮直达 S03，游客可用不强制登录</td></tr>
+      <tr><td rowspan="3"><b>导师选择</b></td><td>明星导师（13 位，卡片展示头像/姓名/擅长）</td><td>S03</td><td class="c">搜索 + 按方向筛选，底部常驻已选导师</td></tr>
+      <tr><td>教学风格选择（按方法论挑选）</td><td>S03 / S07</td><td class="c">风格标签 + 一句话方法论，生成结果标注导师</td></tr>
+      <tr><td>查看全部导师</td><td>S03</td><td class="c">列表继续下滑加载全量 13 位</td></tr>
+      <tr><td rowspan="3"><b>AI 智能定制输入</b></td><td>语音输入（麦克风 + 实时解析为参数）</td><td>S06</td><td class="c">说话即解析，结果转可编辑 chips</td></tr>
+      <tr><td>文本输入（不支持语音时等效）</td><td>S06</td><td class="c">双 Tab 切换，底部常驻文字输入框</td></tr>
+      <tr><td>示例快捷填入</td><td>S06</td><td class="c">三条典型话术，点击一键填入并解析</td></tr>
+      <tr><td rowspan="3"><b>目标与基础设定</b></td><td>考试类型选择（14 类）</td><td>S05</td><td class="c">下拉选择，联动科目与目标分单位</td></tr>
+      <tr><td>备考周期设定（1–6 个月）</td><td>S05</td><td class="c">滑杆实时回显结束日期与总天数</td></tr>
+      <tr><td>个人情况配置（弱项 / 基础 / 全职或在职）</td><td>S05</td><td class="c">弱项决定任务权重，状态决定时段分配</td></tr>
+      <tr><td rowspan="2"><b>学习计划生成</b></td><td>大模型生成（按导师方法论出日程表）</td><td>S07 / S08</td><td class="c">三阶段拆解 → 周计划 → 日任务</td></tr>
+      <tr><td>计划调整（对话生成与重排）</td><td>S10 / S08</td><td class="c">自然语言改计划，原→新对照可撤销</td></tr>
+      <tr><td rowspan="2"><b>计划导出与使用</b></td><td>打印计划</td><td>S11</td><td class="c">A4 预览后导出，含日期与勾选框</td></tr>
+      <tr><td>导出到手机日历（同步提醒）</td><td>S11</td><td class="c">.ics 导出 + 提醒时间开关</td></tr>
+      <tr><td rowspan="2"><b>PWA 移动端</b></td><td>添加到手机主屏</td><td>S13</td><td class="c">一级卡片入口，触发系统安装流程</td></tr>
+      <tr><td>浏览器环境识别</td><td>S06 / S13</td><td class="c">检测语音能力，不支持时降级为文字输入</td></tr>
+      <tr><td><b>导师详情</b></td><td>方法论四步 / 适配说明 / 计划模板</td><td>S04</td><td class="c">方法论可展开原文，主按钮直达定目标</td></tr>
+      <tr><td><b>学习数据与复盘</b></td><td>打卡日历 / 时长趋势 / 科目分布 / AI 洞察</td><td>S14</td><td class="c">洞察可一键回写下周计划</td></tr>
+      <tr><td><b>商业化</b></td><td>免费版与进阶版权益分层、订阅</td><td>S15</td><td class="c">首月 ¥1，权益逐条对照免费版</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  var s = p.get('shot');
+  if (s) {
+    document.body.classList.add('shot');
+    var el = document.getElementById(s);
+    if (el) el.classList.add('on');
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-goto]');
+    if (!t) return;
+    var target = document.getElementById(t.getAttribute('data-goto'));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({behavior:'smooth', block:'start'});
+    target.classList.add('flash');
+    setTimeout(function(){ target.classList.remove('flash'); }, 1400);
+  });
+})();
+</script>
+</body>
+</html>
